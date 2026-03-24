@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Orders</title>
+
+<style>
+
+body {
+    background: linear-gradient(to right, #eef2f3, #dfe9f3);
+    font-family: 'Segoe UI', sans-serif;
+    padding: 30px;
+}
+
+/* HEADER */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    color: #2c3e50;
+    font-size: 26px;
+}
+
+/* BACK BUTTON */
+.back-btn {
+    padding: 8px 15px;
+    background: #3498db;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.back-btn:hover {
+    background: #2980b9;
+}
+
+/* ORDER SECTION */
+.order-section {
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+}
+
+/* FORM */
+.form-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+/* INPUTS & SELECT */
+.form-container input,
+.form-container select {
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    min-width: 180px;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+/* FOCUS EFFECT */
+.form-container input:focus,
+.form-container select:focus {
+    border-color: #3498db;
+    outline: none;
+    box-shadow: 0 0 6px rgba(52,152,219,0.3);
+}
+
+/* ADD BUTTON */
+.form-container button {
+    background: #2ecc71;
+    color: white;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.form-container button:hover {
+    background: #27ae60;
+}
+
+/* CART BOX */
+.cart-box {
+    margin-top: 15px;
+    background: #fafafa;
+    padding: 15px;
+    border-radius: 10px;
+    border: 1px solid #eee;
+}
+
+.cart-box h3 {
+    margin-bottom: 10px;
+    color: #2c3e50;
+}
+
+/* CART ITEMS */
+.cart-box ul {
+    list-style: none;
+    padding: 0;
+}
+
+.cart-box li {
+    padding: 10px;
+    margin-bottom: 5px;
+    background: #ffffff;
+    border-radius: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+/* REMOVE BUTTON */
+.remove-btn {
+    background: #e74c3c;
+    color: white;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.remove-btn:hover {
+    background: #c0392b;
+}
+
+/* TOTAL BILL */
+.total-box {
+    margin-top: 15px;
+    font-size: 18px;
+    color: #2c3e50;
+}
+
+#total {
+    color: #e74c3c;
+    font-weight: bold;
+    font-size: 22px;
+}
+
+/* PLACE ORDER BUTTON */
+.place-btn {
+    margin-top: 10px;
+    background: #e67e22;
+    color: white;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.place-btn:hover {
+    background: #d35400;
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+th, td {
+    padding: 14px;
+    text-align: center;
+}
+
+th {
+    background: #34495e;
+    color: white;
+}
+
+tr:nth-child(even) {
+    background: #f2f2f2;
+}
+
+/* STATUS */
+.status {
+    padding: 5px 10px;
+    border-radius: 15px;
+    color: white;
+    font-size: 13px;
+}
+
+.pending {
+    background: #f39c12;
+}
+
+.completed {
+    background: #2ecc71;
+}
+
+/* ACTION BUTTONS */
+.action-btn {
+    padding: 6px 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 2px;
+}
+
+.complete-btn {
+    background: #2ecc71;
+    color: white;
+}
+
+.complete-btn:hover {
+    background: #27ae60;
+}
+
+.delete-btn {
+    background: #e74c3c;
+    color: white;
+}
+
+.delete-btn:hover {
+    background: #c0392b;
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+    .form-container {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .form-container input,
+    .form-container select,
+    .form-container button {
+        width: 100%;
+    }
+}
+.place-btn {
+    margin-bottom: 25px;
+}
+.search-box input:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 5px rgba(52,152,219,0.3);
+}
+
+/* MARK PAID BUTTON */
+.pay-btn {
+    background: #3498db;
+    color: white;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 2px;
+}
+
+.pay-btn:hover {
+    background: #2980b9;
+}
+
+/* PRINT BILL BUTTON */
+.print-btn {
+    background: #9b59b6;
+    color: white;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 2px;
+}
+
+.print-btn:hover {
+    background: #8e44ad;
+}
+/* SEARCH BOX */
+.search-box {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+/* TEXT SEARCH */
+.search-box input[type="text"] {
+    padding: 10px 14px;
+    width: 250px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    transition: 0.3s;
+    font-size: 14px;
+}
+
+/* DATE SEARCH */
+.search-box input[type="date"] {
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+/* HOVER + FOCUS EFFECT */
+.search-box input:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 6px rgba(52,152,219,0.3);
+}
+
+/* OPTIONAL ICON STYLE LOOK */
+.search-box input::placeholder {
+    color: #888;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+    <h1>📦 Orders</h1>
+    <button class="back-btn" onclick="goBack()">⬅ Back</button>
+</div>
+<div class="order-section">
+
+    <div class="form-container">
+        <input type="text" id="custName" placeholder="Customer Name">
+        <input type="date" id="orderDate">
+
+        <select id="menuSelect" onchange="setPrice()">
+            <option value="">Select Item</option>
+        </select>
+
+        <input type="number" id="price" placeholder="Price" readonly>
+
+        <button onclick="addToCart()">Add</button>
+    </div>
+
+    <div class="cart-box">
+        <h3>🛒 Selected Items</h3>
+        <ul id="cartList"></ul>
+    </div>
+
+    <h3>Total Bill: ₹ <span id="total">0</span></h3>
+
+    <button class="place-btn" onclick="placeOrder()">Place Order</button>
+
+</div>
+<div class="search-box">
+    <input type="text" id="searchOrder" placeholder="Search by name/item..."
+    onkeyup="searchOrders()">
+
+    <input type="date" id="searchDate" onchange="searchOrders()">
+</div>
+<h1>Orders</h1>
+
+
+<table>
+    <thead>
+        <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Payment</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody id="ordersTable"></tbody>
+</table>
+
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+firebaseConfig = {
+  apiKey: "AIzaSyARooi21K7Og2ghbwDky5TEeU-bl-SizJs",
+  authDomain: "hotelapp-fd375.firebaseapp.com",
+  projectId: "hotelapp-fd375",
+  storageBucket: "hotelapp-fd375.appspot.com",
+  messagingSenderId: "78692370511",
+  appId: "1:78692370511:web:9d22c8a35cf66d64d4823a"
+};
+
+// Initialize Firebase
+firebase.initializeApp(firebaseConfig);
+
+// Firestore database
+const db = firebase.firestore();
+</script> 
+
+<script>
+    let cart = [];
+let total = 0;
+
+// LOAD MENU INTO DROPDOWN
+function loadMenuItems(){
+    const select = document.getElementById("menuSelect");
+
+    db.collection("menu").get().then(snapshot => {
+        snapshot.forEach(doc => {
+            const data = doc.data();
+
+            select.innerHTML += `
+                <option value="${data.name}" data-price="${data.price}">
+                    ${data.name} - ₹${data.price}
+                </option>
+            `;
+        });
+    });
+}
+
+// AUTO SET PRICE
+function setPrice(){
+    const select = document.getElementById("menuSelect");
+    const price = select.options[select.selectedIndex].getAttribute("data-price");
+
+    document.getElementById("price").value = price || "";
+}
+
+// ADD TO CART
+function addToCart(){
+    const item = document.getElementById("menuSelect").value;
+    const price = Number(document.getElementById("price").value);
+
+    if(item === "" || !price){
+        alert("Select item");
+        return;
+    }
+
+    cart.push({item, price});
+    total += price;
+
+    updateCartUI();
+}
+function updateCartUI(){
+    const list = document.getElementById("cartList");
+    list.innerHTML = "";
+
+    cart.forEach((c, index) => {
+        list.innerHTML += `
+            <li>
+                ${c.item} - ₹${c.price}
+                <button class="remove-btn" onclick="removeItem(${index})">X</button>
+            </li>
+        `;
+    });
+
+    document.getElementById("total").innerText = total;
+}
+
+loadOrders();
+function markPaid(id) {
+    db.collection("orders").doc(id).update({
+        payment: "Paid"
+    });
+}
+function printBill(id) {
+    db.collection("orders").doc(id).get().then(doc => {
+        let o = doc.data();
+
+        let win = window.open("", "", "width=600,height=600");
+
+        win.document.write(`
+            <div style="text-align:center; font-family: Arial;">
+                
+                <!-- LOGO -->
+                <img src="Logo.jpg" alt="Hotel Logo" 
+style="width:80px; height:80px; object-fit:cover; border-radius:50%; margin-bottom:10px;">
+
+                <!-- HOTEL NAME -->
+                <h1>Hotel JK Lawns</h1>
+
+                <hr>
+
+                <!-- BILL DETAILS -->
+                <p><b>Date:</b> ${o.date ? new Date(o.date).toLocaleDateString() : "-"}</p>
+                <p><b>Customer:</b> ${o.customerName}</p>
+                <p><b>Items:</b> ${o.items}</p>
+                <p><b>Total:</b> ₹${o.total}</p>
+                <p><b>Status:</b> ${o.status}</p>
+                <p><b>Payment:</b> ${o.payment}</p>
+
+                <hr>
+
+                <!-- THANK YOU MESSAGE -->
+                <h3>🙏 Thank You! Visit Again 🙏</h3>
+
+                <!-- PRINT BUTTON -->
+                <button onclick="window.print()">Print</button>
+            </div>
+        `);
+
+        win.document.close();
+    });
+}
+
+// PLACE ORDER
+function generateOrderId(count){
+    let today = new Date().toISOString().split("T")[0].replaceAll("-", "");
+    let serial = String(count).padStart(3, '0');
+    return `ORD-${today}-${serial}`;
+}
+function placeOrder(){
+    const name = document.getElementById("custName").value;
+    const selectedDate = document.getElementById("orderDate").value;
+
+    if(name === "" || cart.length === 0){
+        alert("Fill details");
+        return;
+    }
+
+    // 🔥 GET COUNTER DOCUMENT
+    const counterRef = db.collection("counters").doc("orders");
+
+    db.runTransaction(async (transaction) => {
+
+    const doc = await transaction.get(counterRef);
+
+    let newId = 1;
+
+    if(doc.exists){
+        newId = doc.data().lastId + 1;
+    }
+
+    // UPDATE COUNTER
+    transaction.set(counterRef, { lastId: newId });
+
+    let orderId = "ORD-" + String(newId).padStart(4, '0');
+
+    // 🔥 FIXED PART
+    const newOrderRef = db.collection("orders").doc();
+
+    transaction.set(newOrderRef, {
+        orderId: orderId,
+        customerName: name,
+        items: cart.map(c => c.item).join(", "),
+        total: total,
+        status: "Pending",
+        payment: "Unpaid",
+        date: selectedDate || new Date().toISOString()
+    });
+    
+
+   
+        return orderId;
+
+    }).then((orderId) => {
+
+        alert("Order Placed! ID: " + orderId);
+
+        // RESET
+        cart = [];
+        total = 0;
+
+        document.getElementById("total").innerText = 0;
+        document.getElementById("custName").value = "";
+        document.getElementById("menuSelect").value = "";
+        document.getElementById("price").value = "";
+
+        updateCartUI();
+    });
+}
+function removeItem(index){
+    total -= cart[index].price;
+    cart.splice(index, 1);
+    updateCartUI();
+}
+   
+let editId = null;
+
+// LOAD ORDERS FROM FIREBASE
+function loadOrders() {
+    db.collection("orders")
+.orderBy("orderId", "desc") // or "desc"
+.onSnapshot(snapshot => {
+        let html = "";
+
+        snapshot.forEach(doc => {
+            let o = doc.data();
+
+            html += `
+<tr>
+    <td>${o.orderId || "-"}</td> <!-- ✅ UNIQUE ID -->
+    <td>${o.customerName}</td>
+    <td>${o.items}</td>
+    <td>${o.total}</td>
+    <td data-date="${o.date}">
+        ${o.date ? new Date(o.date).toLocaleDateString() : "-"}
+    </td>
+    <td>
+        <span class="status ${o.status.toLowerCase()}">
+            ${o.status}
+        </span>
+    </td>
+    <td>${o.payment}</td>
+    <td>
+        <button class="pay-btn" onclick="markPaid('${doc.id}')">Mark Paid</button>
+        <button class="print-btn" onclick="printBill('${doc.id}')">Print Bill</button>
+
+        <button class="action-btn complete-btn"
+        onclick="completeOrder('${doc.id}', ${o.total})">
+        Complete</button>
+
+        <button class="action-btn delete-btn"
+        onclick="deleteOrder('${doc.id}')">
+        Delete</button>
+    </td>
+</tr>
+`;
+        });
+
+        document.getElementById("ordersTable").innerHTML = html;
+    });
+}
+
+function completeOrder(docId, price){
+    db.collection("orders").doc(docId).update({
+        status: "Completed"
+    }).then(() => {
+
+        alert("Order Completed!\nBill Amount: ₹" + price);
+
+        // OPTIONAL: Save to sales collection
+        db.collection("sales").add({
+            amount: price,
+            date: new Date()
+        });
+
+        loadOrders();
+    });
+}
+
+function deleteOrder(id){
+    db.collection("orders").doc(id).delete()
+    .then(() => {
+        alert("Order Deleted");
+        loadOrders();
+    });
+}
+
+function searchOrders(){
+    const text = document.getElementById("searchOrder").value.toLowerCase();
+    const selectedDate = document.getElementById("searchDate").value;
+
+    const rows = document.querySelectorAll("#ordersTable tr");
+
+    rows.forEach(row => {
+        const name = row.children[1].innerText.toLowerCase();
+const item = row.children[2].innerText.toLowerCase();
+
+
+        const dateCell = row.children[4];
+        const rawDate = dateCell.getAttribute("data-date");
+
+        let matchText = name.includes(text) || item.includes(text);
+        let matchDate = true;
+
+        // ✅ FIXED DATE FILTER
+        if(selectedDate && rawDate){
+            let rowDate = new Date(rawDate).toISOString().split("T")[0];
+            matchDate = (rowDate === selectedDate);
+        }
+
+        row.style.display = (matchText && matchDate) ? "" : "none";
+    });
+}
+
+// BACK
+function goBack(){
+    window.location.href = "admin_dashboard.html";
+}
+cart = [];
+total = 0;
+updateCartUI();
+function setTodayDate(){
+    let today = new Date().toISOString().split("T")[0];
+    document.getElementById("orderDate").value = today;
+}
+
+// INITIAL LOAD
+window.onload = function(){
+    loadOrders();
+    loadMenuItems();
+    setTodayDate();// ✅ AUTO DATE
+};
+</script>
+
+</body>
+</html>

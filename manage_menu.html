@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Manage Menu</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    background: linear-gradient(to right, #eef2f3, #dfe9f3);
+    padding: 30px;
+}
+
+/* HEADER */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.header h1 {
+    color: #2c3e50;
+}
+
+.back-btn {
+    padding: 8px 15px;
+    background: #3498db;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+/* FORM */
+.form-container {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+}
+
+.form-container input {
+    padding: 10px;
+    margin: 10px 10px 10px 0;
+    width: 200px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.form-container button {
+    padding: 10px 15px;
+    background: #2ecc71;
+    border: none;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+th, td {
+    padding: 15px;
+    text-align: center;
+}
+
+th {
+    background: #34495e;
+    color: white;
+}
+
+tr:nth-child(even) {
+    background: #f2f2f2;
+}
+
+/* BUTTONS */
+.delete-btn {
+    background: #e74c3c;
+    color: white;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.edit-btn {
+    background: #f39c12;
+    color: white;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-right: 5px;
+}
+/* SEARCH BOX */
+.search-box {
+    margin-bottom: 20px;
+}
+
+/* SEARCH INPUT */
+.search-box input {
+    padding: 10px 15px;
+    width: 280px;
+    border-radius: 25px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    transition: 0.3s;
+    outline: none;
+}
+
+/* PLACEHOLDER */
+.search-box input::placeholder {
+    color: #888;
+}
+
+/* FOCUS EFFECT */
+.search-box input:focus {
+    border-color: #3498db;
+    box-shadow: 0 0 8px rgba(52,152,219,0.4);
+}
+
+/* HOVER EFFECT */
+.search-box input:hover {
+    border-color: #3498db;
+}
+/* DROPDOWN (SELECT) STYLE */
+.form-container select {
+    padding: 10px 14px;
+    width: 180px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    background: #ffffff;
+    font-size: 14px;
+    color: #2c3e50;
+    cursor: pointer;
+    transition: 0.3s;
+    appearance: none; /* remove default arrow */
+    background-image: url("data:image/svg+xml;utf8,<svg fill='%233498db' height='20' viewBox='0 0 20 20' width='20' xmlns='http://www.w3.org/2000/svg'><path d='M5 7l5 5 5-5H5z'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+}
+
+/* HOVER */
+.form-container select:hover {
+    border-color: #3498db;
+}
+
+/* FOCUS EFFECT */
+.form-container select:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 6px rgba(52,152,219,0.4);
+}
+
+/* OPTION STYLE (limited support but ok) */
+.form-container select option {
+    padding: 10px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+    <h1>🍴 Manage Menu</h1>
+    <button class="back-btn" onclick="goBack()">⬅ Back</button>
+</div>
+
+<div class="form-container">
+    <input type="text" id="name" placeholder="Food Name">
+    <select id="dishType">
+    <option value="full">Full</option>
+    <option value="half">Half</option>
+</select>
+    <input type="number" id="price" placeholder="Price">
+    <button onclick="addItem()" id="btn">Add Item</button>
+</div>
+<div class="search-box">
+    <input type="text" id="search" placeholder="🔍 Search food..."
+    onkeyup="searchItem()">
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Food Name</th>
+            <th>Price (₹)</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody id="menuList"></tbody>
+</table>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+
+
+<script>
+function addItem() {
+  const name = document.getElementById("name").value;
+  const price = document.getElementById("price").value;
+
+  if(name === "" || price === ""){
+    alert("Fill all fields");
+    return;
+  }
+
+  // GET LAST ID
+  db.collection("menu").orderBy("id", "desc").limit(1).get()
+  .then((snapshot) => {
+
+    let newId = 1;
+
+    if(!snapshot.empty){
+      newId = snapshot.docs[0].data().id + 1;
+    }
+
+    // UPDATE
+    if(editId){
+      db.collection("menu").doc(editId).update({
+        name: name,
+        price: Number(price)
+      }).then(() => {
+        alert("Item Updated!");
+        editId = null;
+        document.getElementById("btn").innerText = "Add Item";
+        loadMenu();
+      });
+    }
+    // ADD
+    else{
+      db.collection("menu").add({
+        id: newId,
+        name: name,
+        price: Number(price)
+      }).then(() => {
+        alert("Item Added!");
+        loadMenu();
+      });
+    }
+
+    document.getElementById("name").value = "";
+    document.getElementById("price").value = "";
+  });
+}
+function setPrice(){
+    const select = document.getElementById("menuSelect");
+    const basePrice = Number(select.options[select.selectedIndex].getAttribute("data-price"));
+    const type = document.getElementById("dishType").value;
+
+    let finalPrice = basePrice;
+
+    if(type === "half"){
+        finalPrice = basePrice / 2;
+    }
+
+    document.getElementById("price").value = finalPrice || "";
+}
+function addToCart(){
+    const item = document.getElementById("menuSelect").value;
+    const type = document.getElementById("dishType").value;
+    const price = Number(document.getElementById("price").value);
+
+    if(item === "" || !price){
+        alert("Select item");
+        return;
+    }
+
+    cart.push({
+        item: item + " (" + type + ")",
+        price
+    });
+
+    total += price;
+    updateCartUI();
+}
+function loadMenu() {
+  const table = document.getElementById("menuList");
+  table.innerHTML = "";
+
+  db.collection("menu").orderBy("id", "asc").get()
+  .then((querySnapshot) => {
+    querySnapshot.forEach((doc) => {
+      const data = doc.data();
+
+      table.innerHTML += `
+        <tr>
+          <td>${data.id}</td>
+          <td>${data.name}</td>
+          <td>${data.price}</td>
+          <td>
+            <button class="edit-btn" onclick="editItem('${doc.id}', '${data.name}', ${data.price})">Edit</button>
+            <button class="delete-btn" onclick="deleteItem('${doc.id}')">Delete</button>
+          </td>
+        </tr>
+      `;
+    });
+  });
+}
+window.onload = loadMenu;
+function deleteItem(id) {
+  db.collection("menu").doc(id).delete()
+  .then(() => {
+    alert("Item Deleted!");
+    loadMenu();
+  });
+}
+let editId = null;
+
+function editItem(id, name, price) {
+  document.getElementById("name").value = name;
+  document.getElementById("price").value = price;
+
+  editId = id;
+  document.getElementById("btn").innerText = "Update Item";
+}
+
+function searchItem() {
+  const value = document.getElementById("search").value.toLowerCase();
+  const rows = document.querySelectorAll("#menuList tr");
+
+  rows.forEach(row => {
+    const name = row.children[1].innerText.toLowerCase();
+
+    if(name.includes(value)){
+      row.style.display = "";
+    } else {
+      row.style.display = "none";
+    }
+  });
+}
+function goBack(){
+  window.location.href = "admin_dashboard.html";
+}
+</script>
+
+</body>
+</html>

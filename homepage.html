@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Hotel JK Lawns</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial;
+        }
+
+        body {
+            background: #f5f5f5;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #111;
+            padding: 15px 30px;
+            color: white;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo img {
+    width: 40px;
+    height: 40px;          /* IMPORTANT */
+    border-radius: 50%;    /* Makes it circular */
+    object-fit: cover;     /* Prevents image distortion */
+    margin-right: 10px;
+}
+
+        .logo h2 {
+            color: #f8c146;
+        }
+
+        .login-btn {
+            background: #f8c146;
+            border: none;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .login-btn:hover {
+            background: orange;
+        }
+
+        /* HERO SECTION */
+        .hero {
+    height: 90vh;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    text-align: center;
+    position: relative;
+    transition: background-image 1s ease-in-out;
+}
+
+/* DARK OVERLAY */
+.hero::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.6);
+}
+
+/* CONTENT ABOVE OVERLAY */
+.hero div {
+    position: relative;
+    z-index: 1;
+}
+        .hero h1 {
+            font-size: 50px;
+        }
+
+        .hero p {
+            margin: 15px 0;
+            font-size: 20px;
+        }
+
+        .hero button {
+            padding: 10px 20px;
+            background: #f8c146;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        /* ABOUT */
+        .about {
+            padding: 40px;
+            text-align: center;
+        }
+
+        .about h2 {
+            margin-bottom: 15px;
+        }
+
+        /* GALLERY */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .gallery img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            transition: transform 0.3s, filter 0.3s;
+        }
+
+        .gallery img:hover {
+            transform: scale(1.1);
+            filter: brightness(70%);
+        }
+
+        /* FOOTER */
+        .footer {
+            background: #111;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div class="logo">
+        <img src="Logo.jpg">
+        <h2>Hotel JK Lawns</h2>
+    </div>
+
+    <a href="adminlogin.html">
+    <button class="login-btn">Admin Login</button>
+</a>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+    <div>
+        <h1>Welcome to Hotel JK Lawns</h1>
+        <p>Delicious Food | Luxury Experience | Best Service</p>
+        <button onclick="scrollToMenu()">Explore More</button>
+    </div>
+</div>
+
+<!-- ABOUT -->
+<div class="about">
+    <h2>About Us</h2>
+    <p>
+        Welcome to Hotel JK Lawns, where taste meets luxury. 
+        We provide high-quality food with a comfortable environment. 
+        Our goal is to deliver the best dining experience with fresh ingredients 
+        and excellent service.
+    </p>
+</div>
+
+<!-- GALLERY -->
+<div class="gallery">
+    <img src="https://images.unsplash.com/photo-1600891964599-f61ba0e24092">
+    <img src="https://images.unsplash.com/photo-1550547660-d9450f859349">
+    <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c">
+    <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836">
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+    <p>© 2026 Hotel JK Lawns| All Rights Reserved</p>
+</div>
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+<script>
+
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyARooi21K7Og2ghbwDky5TEeU-bl-SizJs",
+  authDomain: "hotelapp-fd375.firebaseapp.com",
+  projectId: "hotelapp-fd375",
+  storageBucket: "hotelapp-fd375.firebasestorage.app",
+  messagingSenderId: "78692370511",
+  appId: "1:78692370511:web:9d22c8a35cf66d64d4823a",
+  measurementId: "G-YW0NBYBXSJ"
+};
+
+
+</script>
+
+<script>
+function goToAdmin() {
+    window.location.href = "admin.html";
+}
+    // later link: window.location.href = "admin.html";
+
+
+function scrollToMenu() {
+    window.scrollTo({ top: 600, behavior: "smooth" });
+}
+</script>
+
+<script>
+const images = [
+    "https://images.unsplash.com/photo-1504674900247-0877df9cc836",
+    "https://images.unsplash.com/photo-1546069901-ba9599a7e63c",
+    "https://images.unsplash.com/photo-1550547660-d9450f859349"
+];
+
+let index = 0;
+
+function changeHeroImage() {
+    document.querySelector(".hero").style.backgroundImage =
+        `url('${images[index]}')`;
+
+    index = (index + 1) % images.length;
+}
+
+// Change every 3 seconds
+setInterval(changeHeroImage, 3000);
+
+// Initial load
+changeHeroImage();
+</script>
+
+//AIzaSyAN8C2rpmZ5htv6vmpgM6PVCXFTVz5v_ow
+</script>
+</body>
+</html>

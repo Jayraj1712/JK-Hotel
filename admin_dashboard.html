@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Dashboard</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background: linear-gradient(to right, #eef2f3, #dfe9f3);
+}
+
+/* NAVBAR */
+.sidebar {
+    width: 100%;
+    height: 65px;
+    background: linear-gradient(90deg, #2c3e50, #34495e);
+    color: white;
+    display: flex;
+    align-items: center;
+    padding: 0 25px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+
+.sidebar h2 {
+    margin-right: 25px;
+    color: #f8c146;
+    font-weight: bold;
+}
+
+/* NAV BUTTONS */
+.nav-buttons {
+    display: flex;
+    gap: 15px;
+}
+
+.sidebar button {
+    padding: 8px 14px;
+    background: transparent;
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-size: 15px;
+    border-radius: 5px;
+    transition: 0.3s;
+}
+
+.sidebar button:hover {
+    background: rgba(255,255,255,0.15);
+}
+
+/* LOGOUT */
+.logout {
+    margin-left: auto;
+    background: #e74c3c;
+    padding: 8px 16px;
+    border-radius: 20px;
+    transition: 0.3s;
+}
+
+.logout:hover {
+    background: #c0392b;
+}
+
+/* MAIN */
+.main {
+    flex: 1;
+    padding: 40px;
+}
+
+.main h1 {
+    margin-bottom: 25px;
+    color: #2c3e50;
+}
+
+/* CARDS */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+    gap: 25px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    text-align: center;
+    cursor: pointer;
+    transition: 0.3s;
+    position: relative;
+    overflow: hidden;
+}
+
+.card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+/* ICON STYLE */
+.card h3 {
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+.card p {
+    color: #777;
+    font-size: 14px;
+}
+
+/* COLOR ACCENTS */
+.card:nth-child(1) {
+    border-top: 5px solid #e67e22;
+}
+.card:nth-child(2) {
+    border-top: 5px solid #3498db;
+}
+.card:nth-child(3) {
+    border-top: 5px solid #2ecc71;
+}
+.card:nth-child(4) {
+    border-top: 5px solid #9b59b6;
+}
+.card:nth-child(5) {
+    border-top: 5px solid #1abc9c;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="sidebar">
+    <h2>🍽 Admin Panel</h2>
+
+    <div class="nav-buttons">
+        <button onclick="go('manage_menu.html')">🍴 Menu</button>
+        <button onclick="go('orders.html')">📦 Orders</button>
+        <button onclick="go('sales.html')">📊 Sales</button>
+        <button onclick="go('workers.html')">👷 Workers</button>
+        <button onclick="go('stock.html')">📦 Stock</button>
+    </div>
+
+    <button class="logout" onclick="logout()">🚪 Logout</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+    <h1>Dashboard</h1>
+
+    <div class="cards">
+    <div class="card" onclick="go('manage_menu.html')">
+        <h3>🍴 Menu</h3>
+        <p>Manage food items easily</p>
+    </div>
+
+    <div class="card" onclick="go('orders.html')">
+        <h3>📦 Orders</h3>
+        <p>Track customer orders</p>
+    </div>
+
+    <div class="card" onclick="go('sales.html')">
+        <h3>📊 Sales</h3>
+        <p>Analyze your revenue</p>
+    </div>
+
+    <div class="card" onclick="go('workers.html')">
+        <h3>👷 Workers</h3>
+        <p>Manage workers & payments</p>
+    </div>
+    <div class="card" onclick="go('stock.html')">
+    <h3>📦 Stock</h3>
+    <p>Manage raw materials & inventory</p>
+</div>
+</div>
+</div>
+
+<script>
+function go(page){
+    window.location.href = page;
+}
+
+function logout(){
+    window.location.href = "homepage.html";
+}
+</script>
+
+</body>
+</html>

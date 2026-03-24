@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Manage Workers</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(to right, #eef2f3, #dfe9f3);
+    padding: 30px;
+}
+
+h1 {
+    margin-bottom: 20px;
+}
+
+/* FORM */
+/* FORM CONTAINER - MODERN UI */
+.form-container {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+    padding: 25px 30px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+    border: 1px solid rgba(255,255,255,0.3);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+/* INPUTS */
+.form-container input,
+.form-container select {
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    font-size: 14px;
+    min-width: 180px;
+    transition: all 0.3s ease;
+}
+
+/* INPUT FOCUS EFFECT */
+.form-container input:focus,
+.form-container select:focus {
+    border-color: #3498db;
+    box-shadow: 0 0 8px rgba(52,152,219,0.3);
+    outline: none;
+    transform: scale(1.02);
+}
+
+/* BUTTON */
+.form-container button {
+    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    color: white;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+}
+
+/* BUTTON HOVER */
+.form-container button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(46,204,113,0.4);
+}
+
+/* MOBILE RESPONSIVE */
+@media (max-width: 600px) {
+    .form-container {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .form-container input,
+    .form-container select,
+    .form-container button {
+        width: 100%;
+    }
+}
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+th, td {
+    padding: 12px;
+    text-align: center;
+    border-bottom: 1px solid #ddd;
+}
+
+th {
+    background: #2c3e50;
+    color: white;
+}
+
+.action-btn {
+    padding: 5px 10px;
+    margin: 2px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.edit {
+    background: #3498db;
+    color: white;
+}
+
+.delete {
+    background: #e74c3c;
+    color: white;
+}
+/* HEADER */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+/* BACK BUTTON */
+.back-btn {
+    padding: 8px 15px;
+    background: #3498db;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.back-btn:hover {
+    background: #2980b9;
+}
+/* SEARCH BAR CONTAINER */
+.search-box {
+    margin-bottom: 20px;
+}
+
+/* INPUT FIELD */
+.search-box input {
+    padding: 10px 15px;
+    width: 260px;
+    border-radius: 25px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    transition: 0.3s;
+    outline: none;
+}
+
+/* PLACEHOLDER */
+.search-box input::placeholder {
+    color: #888;
+}
+
+/* FOCUS EFFECT */
+.search-box input:focus {
+    border-color: #3498db;
+    box-shadow: 0 0 8px rgba(52,152,219,0.4);
+}
+
+/* OPTIONAL ICON STYLE (if you add icon later) */
+.search-box i {
+    position: absolute;
+    margin-left: 10px;
+    margin-top: 12px;
+    color: #888;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>👷 Manage Workers & Payments</h1>
+    <button class="back-btn" onclick="goBack()">⬅ Back</button>
+</div>
+
+<div class="form-container">
+    <input type="text" id="name" placeholder="Worker Name">
+    <input type="text" id="role" placeholder="Role">
+    <input type="number" id="salary" placeholder="Salary">
+    
+    <select id="status">
+        <option value="Paid">Paid</option>
+        <option value="Pending">Pending</option>
+    </select>
+
+    <button onclick="addWorker()">Add Worker</button>
+</div>
+<div class="search-box">
+    <input type="text" id="searchWorker" placeholder="🔍 Search worker..."
+    onkeyup="searchWorkers()">
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Worker ID</th>
+            <th>Name</th>
+            <th>Role</th>
+            <th>Salary</th>
+            <th>Payment Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody id="workerTable"></tbody>
+</table>
+
+<script>
+// 🔥 Firebase Config (REPLACE THIS)
+const firebaseConfig = {
+  apiKey: "AIzaSyARooi21K7Og2ghbwDky5TEeU-bl-SizJs",
+  authDomain: "hotelapp-fd375.firebaseapp.com",
+  projectId: "hotelapp-fd375",
+  storageBucket: "hotelapp-fd375.appspot.com",
+  messagingSenderId: "78692370511",
+  appId: "1:78692370511:web:9d22c8a35cf66d64d4823a"
+};
+
+// Initialize Firebase
+firebase.initializeApp(firebaseConfig);
+
+// Firestore database
+const db = firebase.firestore();
+// Add Worker
+function addWorker() {
+    const name = document.getElementById("name").value;
+    const role = document.getElementById("role").value;
+    const salary = document.getElementById("salary").value;
+    const status = document.getElementById("status").value;
+
+    if (!name || !role || !salary) {
+        alert("Please fill all fields");
+        return;
+    }
+
+    const counterRef = db.collection("counters").doc("workers");
+
+    db.runTransaction(async (transaction) => {
+
+        const doc = await transaction.get(counterRef);
+
+        let newId = 1;
+
+        if (doc.exists) {
+            newId = doc.data().lastId + 1;
+        }
+
+        transaction.set(counterRef, { lastId: newId });
+
+        let workerId = "WRK-" + String(newId).padStart(4, '0');
+
+        const newWorkerRef = db.collection("workers").doc();
+
+        transaction.set(newWorkerRef, {
+            workerId: workerId,
+            name,
+            role,
+            salary,
+            status,
+            createdAt: new Date() // 🔥 for sorting
+        });
+
+        return workerId;
+
+    }).then((id) => {
+        alert("Worker Added! ID: " + id);
+
+        document.getElementById("name").value = "";
+        document.getElementById("role").value = "";
+        document.getElementById("salary").value = "";
+    });
+}
+// Load Workers
+function loadWorkers() {
+    db.collection("workers")
+    .orderBy("createdAt", "desc") // 🔥 latest first
+    .onSnapshot(snapshot => {
+
+        let html = "";
+
+        snapshot.forEach(doc => {
+            let w = doc.data();
+
+            html += `
+            <tr>
+                <td>${w.workerId || "-"}</td>
+                <td>${w.name}</td>
+                <td>${w.role}</td>
+                <td>${w.salary}</td>
+                <td>${w.status}</td>
+                <td>
+                    <button class="action-btn edit" onclick="updateStatus('${doc.id}', '${w.status}')">Toggle Payment</button>
+                    <button class="action-btn delete" onclick="deleteWorker('${doc.id}')">Delete</button>
+                </td>
+            </tr>
+            `;
+        });
+
+        document.getElementById("workerTable").innerHTML = html;
+    });
+}
+function searchWorkers() {
+    const text = document.getElementById("searchWorker").value.toLowerCase();
+    const rows = document.querySelectorAll("#workerTable tr");
+
+    rows.forEach(row => {
+        const name = row.children[1].innerText.toLowerCase();
+        const role = row.children[2].innerText.toLowerCase();
+
+        if (name.includes(text) || role.includes(text)) {
+            row.style.display = "";
+        } else {
+            row.style.display = "none";
+        }
+    });
+}
+// Load on start
+loadWorkers();
+function goBack(){
+    window.location.href = "admin_dashboard.html";
+}
+</script>
+
+</body>
+</html>

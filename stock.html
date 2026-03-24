@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Stock Management</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(to right, #eef2f3, #dfe9f3);
+    padding: 30px;
+}
+
+/* HEADER */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.back-btn {
+    padding: 8px 15px;
+    background: #3498db;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.back-btn:hover {
+    background: #2980b9;
+}
+
+/* FORM */
+.form-box {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+input, select {
+    padding: 10px;
+    margin: 5px;
+    width: 180px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* ADD BUTTON */
+.add-btn {
+    background: #2ecc71;
+    color: white;
+}
+
+.add-btn:hover {
+    background: #27ae60;
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+th, td {
+    padding: 12px;
+    text-align: center;
+}
+
+th {
+    background: #34495e;
+    color: white;
+}
+
+tr:nth-child(even) {
+    background: #f2f2f2;
+}
+
+/* ACTION BUTTONS */
+.update-btn {
+    background: #3498db;
+    color: white;
+}
+
+.update-btn:hover {
+    background: #2980b9;
+}
+
+.delete-btn {
+    background: #e74c3c;
+    color: white;
+}
+
+.delete-btn:hover {
+    background: #c0392b;
+}
+/* SEARCH BOX */
+.search-box {
+    margin-bottom: 20px;
+}
+
+/* INPUT FIELD */
+.search-box input {
+    padding: 10px 15px;
+    width: 260px;
+    border-radius: 25px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    transition: 0.3s;
+    outline: none;
+}
+
+/* PLACEHOLDER */
+.search-box input::placeholder {
+    color: #888;
+}
+
+/* FOCUS EFFECT */
+.search-box input:focus {
+    border-color: #3498db;
+    box-shadow: 0 0 8px rgba(52,152,219,0.4);
+}
+.low-stock {
+    color: red;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>📦 Stock / Materials</h1>
+    <button class="back-btn" onclick="goBack()">⬅ Back</button>
+</div>
+
+<div class="form-box">
+    <input type="text" id="name" placeholder="Material Name">
+    <input type="number" id="qty" placeholder="Quantity">
+    
+    <select id="unit">
+        <option value="kg">Kg</option>
+        <option value="litre">Litre</option>
+        <option value="pcs">Pieces</option>
+    </select>
+
+    <button class="add-btn" onclick="addStock()">Add Material</button>
+</div>
+<div class="search-box">
+    <input type="text" id="searchStock" placeholder="🔍 Search material..."
+    onkeyup="searchStock()">
+</div>
+<h3 id="totalStock">Total Items: 0</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Material</th>
+            <th>Quantity</th>
+            <th>Unit</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody id="stockTable"></tbody>
+</table>
+
+<script>
+// 🔥 YOUR FIREBASE CONFIG (use same as other pages)
+const firebaseConfig = {
+  apiKey: "AIzaSyARooi21K7Og2ghbwDky5TEeU-bl-SizJs",
+  authDomain: "hotelapp-fd375.firebaseapp.com",
+  projectId: "hotelapp-fd375",
+  storageBucket: "hotelapp-fd375.appspot.com",
+  messagingSenderId: "78692370511",
+  appId: "1:78692370511:web:9d22c8a35cf66d64d4823a"
+};
+
+// Initialize Firebase
+firebase.initializeApp(firebaseConfig);
+
+// Firestore database
+const db = firebase.firestore();
+
+// ADD STOCK
+function addStock(){
+    const name = document.getElementById("name").value;
+    const qty = document.getElementById("qty").value;
+    const unit = document.getElementById("unit").value;
+
+    if(!name || !qty){
+        alert("Fill all fields");
+        return;
+    }
+
+    db.collection("stock").add({
+        name,
+        qty: Number(qty),
+        unit
+    });
+
+    alert("Material Added!");
+
+    document.getElementById("name").value = "";
+    document.getElementById("qty").value = "";
+}
+
+// LOAD STOCK
+function loadStock(){
+    db.collection("stock").onSnapshot(snapshot => {
+        let html = "";
+        let totalItems = 0;
+
+        snapshot.forEach(doc => {
+            let s = doc.data();
+
+            totalItems += s.qty; // 🔥 total calculation
+            if(s.qty < 5){
+    alert("⚠️ Low Stock: " + s.name + " (Qty: " + s.qty + ")");
+}
+
+            html += `
+            <tr>
+                <td>${s.name}</td>
+                <td class="${s.qty < 5 ? 'low-stock' : ''}">
+                    ${s.qty}
+                </td>
+                <td>${s.unit}</td>
+                <td>
+                    <button class="update-btn" onclick="updateStock('${doc.id}', ${s.qty})">Update</button>
+                    <button class="delete-btn" onclick="deleteStock('${doc.id}')">Delete</button>
+                </td>
+            </tr>
+            `;
+        });
+        let lowStockList = [];
+        
+
+        document.getElementById("stockTable").innerHTML = html;
+
+        // ✅ UPDATE TOTAL
+        document.getElementById("totalStock").innerText = 
+            "Total Items: " + totalItems;
+    });
+}
+
+
+// UPDATE STOCK
+function updateStock(id, currentQty){
+    let newQty = prompt("Enter new quantity:", currentQty);
+
+    if(newQty !== null){
+        db.collection("stock").doc(id).update({
+            qty: Number(newQty)
+        });
+    }
+}
+function searchStock(){
+    const text = document.getElementById("searchStock").value.toLowerCase();
+    const rows = document.querySelectorAll("#stockTable tr");
+
+    rows.forEach(row => {
+        const name = row.children[0].innerText.toLowerCase();
+        const unit = row.children[2].innerText.toLowerCase();
+
+        if(name.includes(text) || unit.includes(text)){
+            row.style.display = "";
+        } else {
+            row.style.display = "none";
+        }
+    });
+}
+// DELETE STOCK
+function deleteStock(id){
+    db.collection("stock").doc(id).delete();
+}
+
+// BACK
+function goBack(){
+    window.location.href = "admin_dashboard.html";
+}
+
+// LOAD
+loadStock();
+</script>
+
+</body>
+</html>
